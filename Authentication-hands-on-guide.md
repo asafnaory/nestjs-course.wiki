@@ -199,3 +199,7 @@ export class AuthService {
 
 ### 8 - Test your code
 
+Test the signup and signin routes in Postman
+Import postman collection from file: 
+https://github.com/asafnaory/nestjs-course/blob/main/jwt/link_for_postman_collection.md
+
