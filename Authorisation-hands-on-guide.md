@@ -4,7 +4,6 @@ Let's start by installing some dependencies necessary for hashing passwords
 ```
 # for authentication and generating tokens 
 npm i @nestjs/jwt @nestjs/passport passport passport-jwt
-
 ```
 ### 2 - jwt constants
 At the moment, we will store the jwt configuration data in a constants file
@@ -16,7 +15,6 @@ export const jwtConstants = {
   secret: 'mySecretKey',
   expiresIn: '2m',
 };
-
 ```
 expiresIn - default is a number representing milliseconds. optional string units - m / h / d / m / s 
 
@@ -50,7 +48,6 @@ export class JwtStrategy extends PassportStrategy(Strategy) {
     return user;
   }
 }
-
 ```
 In this strategy, we tell passport we want to use jwt tokens we extract from an Authorisation Bearer header. Though it is a common practice, essentially you can communicate the token from the client to the server in any way you see fit. For a full list of extractors:
 [mikenicholson/passport-jwt](https://github.com/mikenicholson/passport-jwt#included-extractors)
