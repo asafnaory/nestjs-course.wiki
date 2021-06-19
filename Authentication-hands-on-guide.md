@@ -3,7 +3,7 @@
 Let's start by installing some dependencies necessary for hashing passwords
 
 ```
-# for hashing passwords
+# for hashing passwords (bcrypt is a lib to help you hash passwords.)
 npm i bcryptjs 
 npm i -D @types/bcryptjs 
 ```
@@ -164,6 +164,7 @@ export class AuthService {
       throw new ConflictException('User with that email already exists');
     }
 
+    // generate a salt and hash on separate function calls
     const salt = await bcrypt.genSalt();
     const hashedPassword = await bcrypt.hash(password, salt);
     console.log({ salt, hashedPassword });
