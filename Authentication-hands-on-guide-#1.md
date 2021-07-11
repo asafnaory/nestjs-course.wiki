@@ -33,7 +33,6 @@ nest g s db/db --no-spec
 
 import { Injectable } from '@nestjs/common';
 import * as _ from 'lodash';
-
 export interface User {
   email: string;
   password: string;
@@ -70,6 +69,7 @@ export class DbService {
     return Promise.resolve(newUser);
   }
 }
+
 ```
 ### 4 - Auth module
 
@@ -195,6 +195,7 @@ export class AuthService {
     return 'OK';
   }
 }
+
 
 ```
 
