@@ -128,7 +128,15 @@ export class AuthCredentialsDto {
 }
 
 ```
-
+### 7 - Interface User
+```
+// src/auth/interfaces/user.interface.ts
+export interface User {
+  email: string;
+  password: string;
+  id?: string;
+}
+```
 ### 6 - Auth Controller
 ```
 import { Body, Controller, HttpCode, Post } from '@nestjs/common';
@@ -166,12 +174,13 @@ import { AuthCredentialsDto } from './dto/auth-credentials.dto';
 // bcrypt is a password-hashing function
 import * as bcrypt from 'bcryptjs';
 import { DbService } from '../db/db.service';
+import { User } from './interfaces/user.interface';
 
 @Injectable()
 export class AuthService {
   constructor(private readonly dbService: DbService) {}
 
-  async signup(dto: AuthCredentialsDto): Promise<any> {
+  async signup(dto: AuthCredentialsDto): Promise<User> {
     const { email, password } = dto;
 
     const user = await this.dbService.getUserByEmail(email);
@@ -185,12 +194,10 @@ export class AuthService {
     const hashedPassword = await bcrypt.hash(password, salt);
     console.log({ salt, hashedPassword });
 
-    const newUser = await this.dbService.createUser({
+    return await this.dbService.createUser({
       email,
       password: hashedPassword,
     });
-
-    return newUser;
   }
 
   async signin(dto: AuthCredentialsDto): Promise<string> {
@@ -211,7 +218,6 @@ export class AuthService {
     return 'OK';
   }
 }
-
 
 ```
 
