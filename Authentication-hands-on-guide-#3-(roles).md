@@ -26,29 +26,105 @@ export class AuthCredentialsDto {
 }
 ```
 
-### 3 - jwt strategy
+### 3 - Add enum Roles
+```
+// src/auth/interfaces/roles.enums.ts
 
+export enum UserRole {
+  ADMIN = 'admin',
+  USER = 'user',
+}
 ```
 
-```
-
-
-### 4 - Update Auth module
-```
+### 4 - Modify user interface
 
 ```
+// src/auth/interfaces/user.interface.ts
 
-### 5 - Update Auth Controller
+import { UserRole } from './roles.enum';
+
+export interface User {
+  email: string;
+  password: string;
+  roles: UserRole;
+  id?: string;
+}
 ```
 
+### 5 - Add roles decorator
+```
+// src/auth/decorators/roles.decorator.ts
+import { SetMetadata } from '@nestjs/common';
+import { UserRole } from '../interfaces/roles.enum';
+
+export const ROLES_KEY = 'roles';
+export const Roles = (...roles: UserRole[]) => SetMetadata(ROLES_KEY, roles); // fetch from decorator an array of values
 ```
 
-### 6 - Update Auth Service
+### 6 - Add jwt guard (optional)
+```
+// src/auth/guards/jwt-auth.guard.ts
+
+import { ExecutionContext, Injectable, UnauthorizedException } from '@nestjs/common';
+import { AuthGuard } from '@nestjs/passport';
+
+@Injectable()
+export class JwtAuthGuard extends AuthGuard('jwt') {
+	canActivate(context: ExecutionContext) {
+	  // Add your custom authentication logic here
+	  // for example, call super.logIn(request) to establish a session.
+	  return super.canActivate(context);
+	}
+  
+	handleRequest(err, user, info) {
+	  // You can throw an exception based on either "info" or "err" arguments
+	  if (err || !user) {
+		throw err || new UnauthorizedException();
+	  }
+	  return user;
+	}
+}
+/**
+ * we're applying the AuthGuard that the @nestjs/passport module has automatically provisioned
+ * for us when we configured the passport-jwt module. This Guard is referenced by its default name, jwt
+ */
 ```
 
-```
+### 7 - Add Roles guard
 
 ```
+// src/auth/guards/roles.guard.ts
+import { Reflector } from '@nestjs/core';
+import { ROLES_KEY } from '../decorators/roles.decorator';
+import { UserRole } from '../interfaces/roles.enum';
 
-### 7 - Test your app
+@Injectable()
+export class RolesGuard implements CanActivate {
+  constructor(private reflector: Reflector) {}
+
+  canActivate(context: ExecutionContext): boolean {
+    const requiredRoles = this.reflector.getAllAndOverride<UserRole[]>(
+      ROLES_KEY,
+      [context.getHandler(), context.getClass()],
+    );
+
+    console.log('RolesGuard required by route:', { requiredRoles });
+
+    if (!requiredRoles) {
+      return true;
+    }
+    const request = context.switchToHttp().getRequest();
+    const { user } = request;
+    console.log("User's request", { user });
+    console.log('RolesGuard, user.roles:', user?.[ROLES_KEY]);
+    const result = requiredRoles.some(role =>
+      user?.[ROLES_KEY]?.includes(role),
+    );
+    console.log(`DEBUG guard: ${result}`);
+    return result;
+  }
+}
+```
+
+### 8 - Test your app
 
